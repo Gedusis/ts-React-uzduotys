@@ -18,7 +18,35 @@ export function ExerciseCard(props: ExerciseCardProps) {
 
     setSets((previousSets) => [...previousSets, newSet]);
   }
+  function removeSet(setId: number) {
+    setSets((previousSets) => previousSets.filter((set) => set.id !== setId));
+  }
 
+  function updateReps(setId: number, reps: number | null) {
+    if (reps !== null && (!Number.isInteger(reps) || reps < 1)) {
+      return;
+    }
+    setSets((previousSets) =>
+      previousSets.map((set) => {
+        if (set.id === setId) {
+          return { ...set, reps };
+        }
+
+        return set;
+      }),
+    );
+  }
+  function updateWeight(setId: number, weight: number | null) {
+    setSets((previousSets) =>
+      previousSets.map((set) => {
+        if (set.id === setId) {
+          return { ...set, weight };
+        }
+
+        return set;
+      }),
+    );
+  }
   return (
     <article>
       <h2>{props.exercise.name}</h2>
@@ -29,10 +57,48 @@ export function ExerciseCard(props: ExerciseCardProps) {
           <p>Set {index + 1}</p>
 
           {/* Čia kursime pakartojimų įvedimo lauką. */}
-          <p>{set.reps ?? "---"} reps</p>
+          <input
+            type="number"
+            inputMode="numeric"
+            min={1}
+            step={1}
+            placeholder="---"
+            aria-label="Reps"
+            value={set.reps ?? ""}
+            onChange={(event) => {
+              const value = event.currentTarget.value;
+
+              if (value === "") {
+                updateReps(set.id, null);
+              } else {
+                updateReps(set.id, Number(value));
+              }
+            }}
+          />
 
           {/* Čia kursime svorio įvedimo lauką. */}
-          <p>{set.weight ?? "---"} kg</p>
+          <input
+            type="number"
+            inputMode="decimal"
+            min={0}
+            step="any"
+            placeholder="---"
+            aria-label="Weight"
+            value={set.weight ?? ""}
+            onChange={(event) => {
+              const value = event.currentTarget.value;
+
+              if (value === "") {
+                updateWeight(set.id, null);
+              } else {
+                updateWeight(set.id, Number(value));
+              }
+            }}
+          />
+
+          <button type="button" onClick={() => removeSet(set.id)}>
+            Remove set
+          </button>
         </div>
       ))}
 

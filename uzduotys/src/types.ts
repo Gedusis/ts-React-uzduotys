@@ -8,3 +8,17 @@ export type WorkoutSet = {
   reps: number | null;
   weight: number | null;
 };
+export type MuscleGroup =
+  | "chest"
+  | "back"
+  | "shoulders"
+  | "legs"
+  | "arms"
+  | "core";
+
+export type ExerciseDefinition = {
+  id: number;
+  name: string;
+  muscleGroup: MuscleGroup;
+  imageUrl?: string;
+};
